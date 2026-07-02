@@ -12,6 +12,9 @@ const cellBox = (cell: number) =>
 export const eurekaCell = (cell: number): string =>
   `r${cellRow(cell) + 1}c${cellCol(cell) + 1}`;
 
+export const describeCell = (cell: number): string =>
+  `row ${cellRow(cell) + 1} column ${cellCol(cell) + 1}`;
+
 // ---- Eureka notation builder ----
 
 const conclusionStr = (hint: HintResult): string => {
@@ -333,25 +336,25 @@ export const buildExplanation = (hint: HintResult): string => {
   switch (hint.technique) {
     case 'nakedSingle': {
       const { cell, digit } = hint.placements[0];
-      return `${digit} is the only remaining candidate in the cell ${eurekaCell(cell)}. This is a Naked Single.`;
+      return `${digit} is the only remaining candidate in ${describeCell(cell)}. This is a Naked Single.`;
     }
 
     case 'hiddenSingleBox': {
       const { cell, digit } = hint.placements[0];
       const box = cellBox(cell);
-      return `${digit} can only go in ${eurekaCell(cell)} within box ${box + 1}. This is a Hidden Single.`;
+      return `${digit} can only go in ${describeCell(cell)} within box ${box + 1}. This is a Hidden Single.`;
     }
 
     case 'hiddenSingleRow': {
       const { cell, digit } = hint.placements[0];
       const row = cellRow(cell);
-      return `${digit} can only go in ${eurekaCell(cell)} within row ${row + 1}. This is a Hidden Single.`;
+      return `${digit} can only go in ${describeCell(cell)} within row ${row + 1}. This is a Hidden Single.`;
     }
 
     case 'hiddenSingleCol': {
       const { cell, digit } = hint.placements[0];
       const col = cellCol(cell);
-      return `${digit} can only go in ${eurekaCell(cell)} within column ${col + 1}. This is a Hidden Single.`;
+      return `${digit} can only go in ${describeCell(cell)} within column ${col + 1}. This is a Hidden Single.`;
     }
 
     case 'lockedCandidatePointing': {
@@ -363,7 +366,7 @@ export const buildExplanation = (hint: HintResult): string => {
       const line =
         rows.length === 1 ? `row ${rows[0] + 1}` : `column ${cols[0] + 1}`;
       const elimCells = hint.eliminations
-        .map((e) => eurekaCell(e.cell))
+        .map((e) => describeCell(e.cell))
         .join(', ');
       return `${digit} in box ${box + 1} is confined to ${line}, eliminating ${digit} from ${elimCells}. This is the Locked Candidates Pointing technique.`;
     }
@@ -377,44 +380,44 @@ export const buildExplanation = (hint: HintResult): string => {
         rows.length === 1 ? `row ${rows[0] + 1}` : `column ${cols[0] + 1}`;
       const box = cellBox(hint.eliminations[0]?.cell ?? 0);
       const elimCells = hint.eliminations
-        .map((e) => eurekaCell(e.cell))
+        .map((e) => describeCell(e.cell))
         .join(', ');
       return `${digit} in ${line} is confined to box ${box + 1}, eliminating ${digit} from ${elimCells}. This is the Locked Candidates Claiming technique.`;
     }
 
     case 'nakedPair': {
       const digits = [...new Set(hint.eliminations.map((e) => e.digit))].sort();
-      const cellsStr = hint.patternCells.map(eurekaCell).join(' and ');
+      const cellsStr = hint.patternCells.map(describeCell).join(' and ');
       return `${cellsStr} share candidates {${digits.join(',')}}, eliminating those from the rest of their shared house. This is a Naked Pair.`;
     }
 
     case 'nakedTriple': {
       const digits = [...new Set(hint.eliminations.map((e) => e.digit))].sort();
-      const cellsStr = hint.patternCells.map(eurekaCell).join(', ');
+      const cellsStr = hint.patternCells.map(describeCell).join(', ');
       return `${cellsStr} share candidates {${digits.join(',')}}, eliminating those from the rest of their shared house. This is a Naked Triple.`;
     }
 
     case 'nakedQuad': {
       const digits = [...new Set(hint.eliminations.map((e) => e.digit))].sort();
-      const cellsStr = hint.patternCells.map(eurekaCell).join(', ');
+      const cellsStr = hint.patternCells.map(describeCell).join(', ');
       return `${cellsStr} share candidates {${digits.join(',')}}, eliminating those from the rest of their shared house. This is a Naked Quad.`;
     }
 
     case 'hiddenPair': {
       const digits = hint.hiddenDigits ?? [];
-      const cellsStr = hint.patternCells.map(eurekaCell).join(' and ');
+      const cellsStr = hint.patternCells.map(describeCell).join(' and ');
       return `${cellsStr} are the only cells for digits {${digits.join(',')}}, so other candidates can be eliminated from those cells. This is a Hidden Pair.`;
     }
 
     case 'hiddenTriple': {
       const digits = hint.hiddenDigits ?? [];
-      const cellsStr = hint.patternCells.map(eurekaCell).join(', ');
+      const cellsStr = hint.patternCells.map(describeCell).join(', ');
       return `${cellsStr} are the only cells for digits {${digits.join(',')}}, so other candidates can be eliminated from those cells. This is a Hidden Triple.`;
     }
 
     case 'hiddenQuad': {
       const digits = hint.hiddenDigits ?? [];
-      const cellsStr = hint.patternCells.map(eurekaCell).join(', ');
+      const cellsStr = hint.patternCells.map(describeCell).join(', ');
       return `${cellsStr} are the only cells for digits {${digits.join(',')}}, so other candidates can be eliminated from those cells. This is a Hidden Quad.`;
     }
 
@@ -426,32 +429,32 @@ export const buildExplanation = (hint: HintResult): string => {
       if (rows.length === 2 && cols.length === 2) {
         return `${digit} forms an X-Wing pattern, in rows ${rows.map((r) => r + 1).join(' and ')} is confined to columns ${cols.map((c) => c + 1).join(' and ')}, eliminating ${digit} from the rest of those columns.`;
       }
-      return `${digit} forms an X-Wing pattern, eliminating ${digit} from ${hint.eliminations.map((e) => eurekaCell(e.cell)).join(', ')}.`;
+      return `${digit} forms an X-Wing pattern, eliminating ${digit} from ${hint.eliminations.map((e) => describeCell(e.cell)).join(', ')}.`;
     }
 
     case 'swordfish': {
       const digit = hint.eliminations[0]?.digit ?? 0;
-      return `${digit} forms a Swordfish pattern, eliminating ${digit} from ${hint.eliminations.map((e) => eurekaCell(e.cell)).join(', ')}.`;
+      return `${digit} forms a Swordfish pattern, eliminating ${digit} from ${hint.eliminations.map((e) => describeCell(e.cell)).join(', ')}.`;
     }
 
     case 'jellyfish': {
       const digit = hint.eliminations[0]?.digit ?? 0;
-      return `${digit} forms a Jellyfish pattern, eliminating ${digit} from ${hint.eliminations.map((e) => eurekaCell(e.cell)).join(', ')}.`;
+      return `${digit} forms a Jellyfish pattern, eliminating ${digit} from ${hint.eliminations.map((e) => describeCell(e.cell)).join(', ')}.`;
     }
 
     case 'finnedXWing': {
       const digit = hint.eliminations[0]?.digit ?? 0;
-      return `${digit} forms a Finned X-Wing pattern. Eliminates ${digit} from ${hint.eliminations.map((e) => eurekaCell(e.cell)).join(', ')}.`;
+      return `${digit} forms a Finned X-Wing pattern. Eliminates ${digit} from ${hint.eliminations.map((e) => describeCell(e.cell)).join(', ')}.`;
     }
 
     case 'finnedSwordfish': {
       const digit = hint.eliminations[0]?.digit ?? 0;
-      return `${digit} forms a Finned Swordfish pattern. Eliminates ${digit} from ${hint.eliminations.map((e) => eurekaCell(e.cell)).join(', ')}.`;
+      return `${digit} forms a Finned Swordfish pattern. Eliminates ${digit} from ${hint.eliminations.map((e) => describeCell(e.cell)).join(', ')}.`;
     }
 
     case 'finnedJellyfish': {
       const digit = hint.eliminations[0]?.digit ?? 0;
-      return `${digit} forms a Finned Jellyfish pattern. Eliminates ${digit} from ${hint.eliminations.map((e) => eurekaCell(e.cell)).join(', ')}.`;
+      return `${digit} forms a Finned Jellyfish pattern. Eliminates ${digit} from ${hint.eliminations.map((e) => describeCell(e.cell)).join(', ')}.`;
     }
 
     case 'skyscraper': {
@@ -467,32 +470,32 @@ export const buildExplanation = (hint: HintResult): string => {
 
     case 'twoStringKite': {
       const digit = hint.eliminations[0]?.digit ?? 0;
-      return `${digit} forms a kite with a conjugate row and column sharing a box. Eliminates ${digit} from ${hint.eliminations.map((e) => eurekaCell(e.cell)).join(', ')}.`;
+      return `${digit} forms a kite with a conjugate row and column sharing a box. Eliminates ${digit} from ${hint.eliminations.map((e) => describeCell(e.cell)).join(', ')}.`;
     }
 
     case 'emptyRectangle': {
       const digit = hint.eliminations[0]?.digit ?? 0;
       const boxCells = hint.patternCells.slice(0, hint.patternCells.length - 2);
       const box = cellBox(boxCells[0]);
-      return `${digit} in box ${box + 1} forms an empty rectangle. Eliminates ${digit} from ${hint.eliminations.map((e) => eurekaCell(e.cell)).join(', ')}.`;
+      return `${digit} in box ${box + 1} forms an empty rectangle. Eliminates ${digit} from ${hint.eliminations.map((e) => describeCell(e.cell)).join(', ')}.`;
     }
 
     case 'wWing': {
       const [c1, c2] = hint.patternCells;
       const elimDigit = hint.eliminations[0]?.digit ?? 0;
-      return `W-Wing cells ${eurekaCell(c1)} and ${eurekaCell(c2)} share candidates connected via a strong link. Eliminates ${elimDigit} from ${hint.eliminations.map((e) => eurekaCell(e.cell)).join(', ')}.`;
+      return `W-Wing cells ${describeCell(c1)} and ${describeCell(c2)} share candidates connected via a strong link. Eliminates ${elimDigit} from ${hint.eliminations.map((e) => describeCell(e.cell)).join(', ')}.`;
     }
 
     case 'yWing': {
       const [pivot, p1, p2] = hint.patternCells;
       const elimDigit = hint.eliminations[0]?.digit ?? 0;
-      return `Y-Wing pivot ${eurekaCell(pivot)} links pincers ${eurekaCell(p1)} and ${eurekaCell(p2)}. Eliminates ${elimDigit} from cells seeing both pincers.`;
+      return `Y-Wing pivot ${describeCell(pivot)} links pincers ${describeCell(p1)} and ${describeCell(p2)}. Eliminates ${elimDigit} from cells seeing both pincers.`;
     }
 
     case 'xyzWing': {
       const [pivot, p1, p2] = hint.patternCells;
       const elimDigit = hint.eliminations[0]?.digit ?? 0;
-      return `XYZ-Wing pivot ${eurekaCell(pivot)} with wings ${eurekaCell(p1)} and ${eurekaCell(p2)}. Eliminates ${elimDigit} from ${hint.eliminations.map((e) => eurekaCell(e.cell)).join(', ')}.`;
+      return `XYZ-Wing pivot ${describeCell(pivot)} with wings ${describeCell(p1)} and ${describeCell(p2)}. Eliminates ${elimDigit} from ${hint.eliminations.map((e) => describeCell(e.cell)).join(', ')}.`;
     }
 
     case 'uniqueRectangleType1': {
@@ -503,96 +506,96 @@ export const buildExplanation = (hint: HintResult): string => {
         .sort()
         .map((c) => c + 1);
       const floorDigits = (hint.patternDigits ?? []).join(',');
-      return `The UR(${floorDigits}) pattern in rows ${rows.join(',')} cols ${cols.join(',')} has floor digits that cannot all be the solution. Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${eurekaCell(e.cell)}`).join(', ')}.`;
+      return `The UR(${floorDigits}) pattern in rows ${rows.join(',')} cols ${cols.join(',')} has floor digits that cannot all be the solution. Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${describeCell(e.cell)}`).join(', ')}.`;
     }
 
     case 'uniqueRectangleType2': {
       const floorDigits = (hint.patternDigits ?? []).join(',');
-      return `The UR(${floorDigits}) Type 2 pattern forces an extra digit. Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${eurekaCell(e.cell)}`).join(', ')}.`;
+      return `The UR(${floorDigits}) Type 2 pattern forces an extra digit. Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${describeCell(e.cell)}`).join(', ')}.`;
     }
 
     case 'uniqueRectangleType3': {
       const floorDigits = (hint.patternDigits ?? []).join(',');
-      return `The UR(${floorDigits}) Type 3 pattern forms a naked group. Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${eurekaCell(e.cell)}`).join(', ')}.`;
+      return `The UR(${floorDigits}) Type 3 pattern forms a naked group. Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${describeCell(e.cell)}`).join(', ')}.`;
     }
 
     case 'uniqueRectangleType4': {
       const floorDigits = (hint.patternDigits ?? []).join(',');
-      return `A floor digit is locked within the UR(${floorDigits}) Type 4, eliminating the other floor digit from extra cells. Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${eurekaCell(e.cell)}`).join(', ')}.`;
+      return `A floor digit is locked within the UR(${floorDigits}) Type 4, eliminating the other floor digit from extra cells. Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${describeCell(e.cell)}`).join(', ')}.`;
     }
 
     case 'uniqueRectangleType5':
-      return `Unique Rectangle Type 5: Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${eurekaCell(e.cell)}`).join(', ')}.`;
+      return `Unique Rectangle Type 5: Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${describeCell(e.cell)}`).join(', ')}.`;
 
     case 'bug': {
       const { cell, digit } = hint.placements[0];
-      return `BUG+1: All unsolved cells are bivalue except ${eurekaCell(cell)}. Placing ${digit} in ${eurekaCell(cell)} resolves the BUG.`;
+      return `BUG+1: All unsolved cells are bivalue except ${describeCell(cell)}. Placing ${digit} in ${describeCell(cell)} resolves the BUG.`;
     }
 
     case 'xyChain': {
       const elimStr = hint.eliminations
-        .map((e) => `${e.digit} from ${eurekaCell(e.cell)}`)
+        .map((e) => `${e.digit} from ${describeCell(e.cell)}`)
         .join(', ');
       return `XY-Chain: The alternating bivalue chain eliminates ${elimStr}.`;
     }
 
     case 'aic': {
       const elimStr = hint.eliminations
-        .map((e) => `${e.digit} from ${eurekaCell(e.cell)}`)
+        .map((e) => `${e.digit} from ${describeCell(e.cell)}`)
         .join(', ');
       return `AIC: The alternating inference chain eliminates ${elimStr}.`;
     }
 
     case 'aicRing': {
-      return `AIC Ring: The chain forms a closed loop. Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${eurekaCell(e.cell)}`).join(', ')}.`;
+      return `AIC Ring: The chain forms a closed loop. Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${describeCell(e.cell)}`).join(', ')}.`;
     }
 
     case 'groupedAIC': {
       const elimStr = hint.eliminations
-        .map((e) => `${e.digit} from ${eurekaCell(e.cell)}`)
+        .map((e) => `${e.digit} from ${describeCell(e.cell)}`)
         .join(', ');
       return `Grouped AIC: The grouped alternating inference chain eliminates ${elimStr}.`;
     }
 
     case 'alsXZ': {
       const digit = hint.eliminations[0]?.digit ?? 0;
-      return `ALS-XZ: Two Almost Locked Sets share a restricted common, eliminating ${digit} from ${hint.eliminations.map((e) => eurekaCell(e.cell)).join(', ')}.`;
+      return `ALS-XZ: Two Almost Locked Sets share a restricted common, eliminating ${digit} from ${hint.eliminations.map((e) => describeCell(e.cell)).join(', ')}.`;
     }
 
     case 'sueDeCoq':
-      return `Sue de Coq: The two-sector disjoint subset pattern eliminates ${hint.eliminations.map((e) => `${e.digit} from ${eurekaCell(e.cell)}`).join(', ')}.`;
+      return `Sue de Coq: The two-sector disjoint subset pattern eliminates ${hint.eliminations.map((e) => `${e.digit} from ${describeCell(e.cell)}`).join(', ')}.`;
 
     case 'deathBlossom':
-      return `Death Blossom: The stem cell's ALS petals lock digits, eliminating ${hint.eliminations.map((e) => `${e.digit} from ${eurekaCell(e.cell)}`).join(', ')}.`;
+      return `Death Blossom: The stem cell's ALS petals lock digits, eliminating ${hint.eliminations.map((e) => `${e.digit} from ${describeCell(e.cell)}`).join(', ')}.`;
 
     case 'nishio':
-      return `Nishio: Assuming ${hint.eliminations[0]?.digit} in ${eurekaCell(hint.eliminations[0]?.cell ?? 0)} leads to a contradiction.`;
+      return `Nishio: Assuming ${hint.eliminations[0]?.digit} in ${describeCell(hint.eliminations[0]?.cell ?? 0)} leads to a contradiction.`;
 
     case 'nishioNet':
-      return `Nishio Net: Assuming ${hint.eliminations[0]?.digit} in ${eurekaCell(hint.eliminations[0]?.cell ?? 0)} leads to a contradiction via full propagation.`;
+      return `Nishio Net: Assuming ${hint.eliminations[0]?.digit} in ${describeCell(hint.eliminations[0]?.cell ?? 0)} leads to a contradiction via full propagation.`;
 
     case 'cellRegionForcingChain': {
       if (hint.placements.length > 0) {
         const { cell, digit } = hint.placements[0];
-        return `Cell/Region Forcing Chain: All branches force ${digit} into ${eurekaCell(cell)}.`;
+        return `Cell/Region Forcing Chain: All branches force ${digit} into ${describeCell(cell)}.`;
       }
-      return `Cell/Region Forcing Chain: Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${eurekaCell(e.cell)}`).join(', ')}.`;
+      return `Cell/Region Forcing Chain: Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${describeCell(e.cell)}`).join(', ')}.`;
     }
 
     case 'cellRegionForcingNet': {
       if (hint.placements.length > 0) {
         const { cell, digit } = hint.placements[0];
-        return `Cell/Region Forcing Net: All branches force ${digit} into ${eurekaCell(cell)}.`;
+        return `Cell/Region Forcing Net: All branches force ${digit} into ${describeCell(cell)}.`;
       }
-      return `Cell/Region Forcing Net: Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${eurekaCell(e.cell)}`).join(', ')}.`;
+      return `Cell/Region Forcing Net: Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${describeCell(e.cell)}`).join(', ')}.`;
     }
 
     case 'forcingChain': {
       if (hint.placements.length > 0) {
         const { cell, digit } = hint.placements[0];
-        return `Forcing Chain: Both branches from the bivalue cell force ${digit} into ${eurekaCell(cell)}.`;
+        return `Forcing Chain: Both branches from the bivalue cell force ${digit} into ${describeCell(cell)}.`;
       }
-      return `Forcing Chain: Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${eurekaCell(e.cell)}`).join(', ')}.`;
+      return `Forcing Chain: Eliminates ${hint.eliminations.map((e) => `${e.digit} from ${describeCell(e.cell)}`).join(', ')}.`;
     }
 
     default:
